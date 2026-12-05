@@ -40,7 +40,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui
 #menu{position:fixed;inset:0;z-index:20;background:#0d0d0f;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));touch-action:manipulation}
 #menu[hidden]{display:none}
 #e3{position:fixed;left:50%;top:50%;width:min(var(--cw,90vw),calc(82vh * 5 / 7));aspect-ratio:5/7;transform:translate(-50%,-50%);z-index:3;pointer-events:none;border-radius:5.5%/4%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55);opacity:0;transition:opacity .6s}
-#e3.show{opacity:1}#e3[hidden]{display:none}
+#e3.show{opacity:1;transition:opacity 4s cubic-bezier(.4,0,.6,1)}#e3[hidden]{display:none}
 #e3 img{width:100%;height:100%;display:block;object-fit:cover}
 .e3row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .e3row button{padding:0;border:3px solid transparent;background:none;border-radius:10px;aspect-ratio:5/7;overflow:hidden;min-height:0}
@@ -120,7 +120,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 <div id="hint">Toca la pantalla para que baje el hilo · Mantén presionado el fondo para ajustes</div>
 
 <div id="sheet" role="dialog" aria-label="Ajustes">
-  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 25</span></h2>
+  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 26</span></h2>
   <div class="lab">Modo</div>
   <div class="row" id="modes"></div>
   <div class="lab">Carta a revelar (Efecto 1: hilo y anzuelo)</div>
