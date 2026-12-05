@@ -40,6 +40,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui
 #menu{position:fixed;inset:0;z-index:20;background:#0d0d0f;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));touch-action:manipulation}
 #menu[hidden]{display:none}
 #e3{position:fixed;left:50%;top:50%;width:min(var(--cw,90vw),calc(82vh * 5 / 7));aspect-ratio:5/7;transform:translate(-50%,-50%);z-index:3;pointer-events:none;border-radius:5.5%/4%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55);opacity:0;transition:opacity .6s}
+
+.finrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.finrow button{min-height:52px;font-size:14px;line-height:1.25;padding:6px 10px;background:#1c1c1f;border:3px solid transparent;border-radius:12px;color:#f2f2f2}
+.finrow button.on{border-color:#e8c46a}
 #e3.show{opacity:1;transition:opacity 4s cubic-bezier(.4,0,.6,1)}#e3[hidden]{display:none}
 #e3 img{width:100%;height:100%;display:block;object-fit:cover}
 .e3row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
@@ -109,6 +113,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   <p>Para volver a este menú, toca la esquina superior derecha.</p>
   <h2>Efecto 1: hilo y anzuelo (toca la carta a revelar)</h2></div>
   <div id="mgrid"></div>
+  <div class="msec"><p style="margin:10px 0 8px">Final del Efecto 1:</p><div class="finrow"><button id="fin1">Cortar el hilo y cae de dorso</button><button id="fin2">Se voltea boca arriba y cae</button></div></div>
   <div class="msec"><h2>Efecto 2: carta doblada</h2>
   <p style="margin:0 0 8px">Se mueve al inclinar el teléfono y sale al deslizarla. Toca el color:</p><div style="display:flex;gap:10px"><button id="e2btn" class="e2"><img id="e2img" alt="">Azul</button><button id="e2red" class="e2"><img id="e2imgR" alt="">Roja</button></div></div>
   <div class="msec"><h2>Efecto 3: cambio de carta</h2>
@@ -120,7 +125,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 <div id="hint">Toca la pantalla para que baje el hilo · Mantén presionado el fondo para ajustes</div>
 
 <div id="sheet" role="dialog" aria-label="Ajustes">
-  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 26</span></h2>
+  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 27</span></h2>
   <div class="lab">Modo</div>
   <div class="row" id="modes"></div>
   <div class="lab">Carta a revelar (Efecto 1: hilo y anzuelo)</div>
@@ -287,7 +292,7 @@ function coverage(){
 }
 function inkEnd(){
   last=null;covered=coverage();
-  if(covered>0.8){full.style.transition='opacity .5s';full.style.opacity='1';stage='painted'}
+  if(covered>0.8||(covered>0.4&&Math.hypot(dx,dy)<10)){full.style.transition='opacity .5s';full.style.opacity='1';stage='painted'}
 }
 function hideNow(){isOut=true;outAt=performance.now();mover.classList.add('out');place(0,0,0)}
 function reset(){
@@ -378,6 +383,7 @@ const up=e=>{
   if(stage==='down'&&tap){setSide('face');stage='face'}
   else if(stage==='face'&&tap){setSide('back');stage='busy';later(600,'busy',()=>{stage='back2'})}
   else if(stage==='back2')inkEnd();
+  else if(stage==='painted'&&tap&&st.final==='invertida'){setSide('face');stage='faceUp'}
 };
 mover.addEventListener('pointerup',up);
 mover.addEventListener('pointercancel',up);
@@ -391,7 +397,7 @@ document.addEventListener('pointerdown',e=>{
 });
 document.addEventListener('pointerup',e=>{
   if(lp){clearTimeout(lp);lp=null}
-  if(bgDown&&!(st.effect>=2)&&st.mode==='rutina'&&(stage==='back2'||stage==='painted')&&Math.abs(e.clientX-bgX)>30){bgDown=false;cutLine(Math.sign(e.clientX-bgX));return}
+  if(bgDown&&!(st.effect>=2)&&st.mode==='rutina'&&(stage==='back2'||stage==='painted'||stage==='faceUp')&&Math.abs(e.clientX-bgX)>30){bgDown=false;cutLine(Math.sign(e.clientX-bgX));return}
   if(bgDown&&!opened&&isOut&&performance.now()-outAt>400){
     if(st.effect===2){foldTap()}
     else if(st.effect===3){e3Tap()}
@@ -412,6 +418,7 @@ function buildMenu(){
     const im=document.createElement('img');im.src=PHOTO_FACES[rk+su];im.alt=rk+su;b.appendChild(im);
     b.onclick=()=>{st[key]=rk+su;save();buildMenu()};return b}));
   e3row('e3a','e3from');e3row('e3b','e3to');
+  $('fin1').classList.toggle('on',st.final!=='invertida');$('fin2').classList.toggle('on',st.final==='invertida');
   $('e2btn').classList.toggle('on',st.effect===2&&st.foldColor!=='roja');$('e2red').classList.toggle('on',st.effect===2&&st.foldColor==='roja');
   $('mgrid').querySelectorAll('.pick').forEach(b=>{if(st.effect===2)b.classList.remove('on')});
 }
@@ -486,14 +493,17 @@ function e3Tap(){
   else if(e3stage===1){e3img.src=PHOTO_FACES[st.e3to];e3stage=2}
   else{e3el.classList.remove('show');setTimeout(()=>{if(e3stage===0)e3el.hidden=true},650);e3stage=0}
 }
+$('fin1').onclick=()=>{st.final='normal';save();buildMenu()};
+$('fin2').onclick=()=>{st.final='invertida';save();buildMenu()};
 $('e3go').onclick=()=>{st.effect=3;save();closeMenu();e3Start()};
 function openMenu(){closeSheet();buildMenu();menu.hidden=false;e3el.hidden=true;e3el.classList.remove('show');foldEl.hidden=true;fold.on=false;if(st.mode==='rutina')reset()}
 function closeMenu(){menu.hidden=true}
 menu.addEventListener('pointerdown',e=>e.stopPropagation());
 menu.addEventListener('pointerup',e=>e.stopPropagation());
 $('mset').onclick=()=>{closeMenu();openSheet()};
-$('corner').addEventListener('pointerdown',e=>{e.stopPropagation();openMenu()});
-$('corner').addEventListener('pointerup',e=>e.stopPropagation());
+let cornerDown=false;
+$('corner').addEventListener('pointerdown',e=>{e.stopPropagation();cornerDown=true;openMenu()});
+$('corner').addEventListener('pointerup',e=>{if(cornerDown){e.stopPropagation();cornerDown=false}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
