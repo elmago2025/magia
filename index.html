@@ -39,6 +39,14 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui
 #corner{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);width:72px;height:72px;z-index:5}
 #menu{position:fixed;inset:0;z-index:20;background:#0d0d0f;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));touch-action:manipulation}
 #menu[hidden]{display:none}
+#e3{position:fixed;left:50%;top:50%;width:min(var(--cw,90vw),calc(82vh * 5 / 7));aspect-ratio:5/7;transform:translate(-50%,-50%);z-index:3;pointer-events:none;border-radius:5.5%/4%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55);opacity:0;transition:opacity .6s}
+#e3.show{opacity:1}#e3[hidden]{display:none}
+#e3 img{width:100%;height:100%;display:block;object-fit:cover}
+.e3row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.e3row button{padding:0;border:3px solid transparent;background:none;border-radius:10px;aspect-ratio:5/7;overflow:hidden;min-height:0}
+.e3row button.on{border-color:#e8c46a}
+.e3row img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px}
+#e3go{width:100%;margin-top:8px;min-height:48px;background:#e8c46a;color:#111;border:0;border-radius:12px;font-weight:600}
 #fold{position:fixed;left:50%;top:50%;width:calc(var(--cw,90vw) * .55);z-index:3;will-change:transform;touch-action:none}
 #fold img{width:100%;display:block;filter:drop-shadow(2px 5px 6px rgba(0,0,0,.55));pointer-events:none;-webkit-user-drag:none}
 #fold[hidden]{display:none}
@@ -94,6 +102,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   </div>
 </div>
 <div id="fold" hidden><img id="foldImg" alt=""></div>
+<div id="e3" hidden><img id="e3img" alt=""></div>
 <div id="corner"></div>
 <div id="menu">
   <div class="msec"><h1>Elige el efecto</h1>
@@ -102,12 +111,16 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   <div id="mgrid"></div>
   <div class="msec"><h2>Efecto 2: carta doblada</h2>
   <p style="margin:0 0 8px">Se mueve al inclinar el teléfono y sale al deslizarla. Toca el color:</p><div style="display:flex;gap:10px"><button id="e2btn" class="e2"><img id="e2img" alt="">Azul</button><button id="e2red" class="e2"><img id="e2imgR" alt="">Roja</button></div></div>
+  <div class="msec"><h2>Efecto 3: cambio de carta</h2>
+  <p style="margin:0 0 8px">Carta que aparece:</p><div class="e3row" id="e3a"></div>
+  <p style="margin:6px 0 8px">Carta por la que cambia:</p><div class="e3row" id="e3b"></div>
+  <button id="e3go">Empezar Efecto 3</button></div>
   <button id="mset">Más ajustes</button>
 </div>
 <div id="hint">Toca la pantalla para que baje el hilo · Mantén presionado el fondo para ajustes</div>
 
 <div id="sheet" role="dialog" aria-label="Ajustes">
-  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 24</span></h2>
+  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 25</span></h2>
   <div class="lab">Modo</div>
   <div class="row" id="modes"></div>
   <div class="lab">Carta a revelar (Efecto 1: hilo y anzuelo)</div>
@@ -378,9 +391,10 @@ document.addEventListener('pointerdown',e=>{
 });
 document.addEventListener('pointerup',e=>{
   if(lp){clearTimeout(lp);lp=null}
-  if(bgDown&&st.effect!==2&&st.mode==='rutina'&&(stage==='back2'||stage==='painted')&&Math.abs(e.clientX-bgX)>30){bgDown=false;cutLine(Math.sign(e.clientX-bgX));return}
+  if(bgDown&&!(st.effect>=2)&&st.mode==='rutina'&&(stage==='back2'||stage==='painted')&&Math.abs(e.clientX-bgX)>30){bgDown=false;cutLine(Math.sign(e.clientX-bgX));return}
   if(bgDown&&!opened&&isOut&&performance.now()-outAt>400){
     if(st.effect===2){foldTap()}
+    else if(st.effect===3){e3Tap()}
     else if(st.mode==='rutina'){if(stage==='empty')fishIn()}
     else bringBack();
   }
@@ -394,6 +408,10 @@ function buildMenu(){
   $('mgrid').replaceChildren(...PICKS.map(([rk,su])=>{const b=document.createElement('button');b.className='pick'+(st.rank===rk&&st.suit===su?' on':'');
     const im=document.createElement('img');im.src=PHOTO_FACES[rk+su];im.alt=rk+su;b.appendChild(im);
     b.onclick=()=>{st.rank=rk;st.suit=su;st.effect=1;save();render();closeMenu()};return b}));
+  const e3row=(id,key)=>$(id).replaceChildren(...PICKS.map(([rk,su])=>{const b=document.createElement('button');b.className=(st[key]===rk+su?'on':'');
+    const im=document.createElement('img');im.src=PHOTO_FACES[rk+su];im.alt=rk+su;b.appendChild(im);
+    b.onclick=()=>{st[key]=rk+su;save();buildMenu()};return b}));
+  e3row('e3a','e3from');e3row('e3b','e3to');
   $('e2btn').classList.toggle('on',st.effect===2&&st.foldColor!=='roja');$('e2red').classList.toggle('on',st.effect===2&&st.foldColor==='roja');
   $('mgrid').querySelectorAll('.pick').forEach(b=>{if(st.effect===2)b.classList.remove('on')});
 }
@@ -458,7 +476,18 @@ const foldUp=e=>{
 };
 foldEl.addEventListener('pointerup',foldUp);
 foldEl.addEventListener('pointercancel',foldUp);
-function openMenu(){closeSheet();buildMenu();menu.hidden=false;foldEl.hidden=true;fold.on=false;if(st.mode==='rutina')reset()}
+// ---------- effect 3: card change ----------
+const e3el=$('e3'),e3img=$('e3img');
+let e3stage=0; // 0 empty, 1 first card shown, 2 changed
+if(!st.e3from)st.e3from='3c';if(!st.e3to)st.e3to='5s';
+function e3Start(){reset();$('hint').hidden=true;e3stage=0;e3el.classList.remove('show');e3el.hidden=true}
+function e3Tap(){
+  if(e3stage===0){e3img.src=PHOTO_FACES[st.e3from];e3el.hidden=false;e3el.classList.remove('show');requestAnimationFrame(()=>requestAnimationFrame(()=>e3el.classList.add('show')));e3stage=1}
+  else if(e3stage===1){e3img.src=PHOTO_FACES[st.e3to];e3stage=2}
+  else{e3el.classList.remove('show');setTimeout(()=>{if(e3stage===0)e3el.hidden=true},650);e3stage=0}
+}
+$('e3go').onclick=()=>{st.effect=3;save();closeMenu();e3Start()};
+function openMenu(){closeSheet();buildMenu();menu.hidden=false;e3el.hidden=true;e3el.classList.remove('show');foldEl.hidden=true;fold.on=false;if(st.mode==='rutina')reset()}
 function closeMenu(){menu.hidden=true}
 menu.addEventListener('pointerdown',e=>e.stopPropagation());
 menu.addEventListener('pointerup',e=>e.stopPropagation());
