@@ -25,6 +25,14 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui
 #card{z-index:1}
 #rig{position:absolute;left:50%;width:60px;margin-left:-30px;bottom:88%;height:160vh;z-index:2;pointer-events:none;transform:translateY(-170vh);will-change:transform}
 #ln{position:absolute;left:29px;width:2px;top:0;bottom:56px;background:linear-gradient(90deg,#9a9a9a,#f2f2f2,#9a9a9a);will-change:transform}
+#rig.rope #ln{width:4px;left:28px;bottom:0;border-radius:2px;background:repeating-linear-gradient(160deg,#c9a46a 0 3px,#8a6a3c 3px 4.5px,#e0c38c 4.5px 7px)}
+#rig.rope #hk{display:none}
+#tie{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#tie[hidden]{display:none}
+#tie .rp{fill:none;stroke-linecap:round;stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
+#tie.on .rp{transition:stroke-dashoffset .9s ease-out;stroke-dashoffset:0}
+#tie .kn{opacity:0}#tie.on .kn{opacity:1;transition:opacity .3s .6s}
+.finrow+.finrow{margin-top:8px}
 #hk{position:absolute;left:0;bottom:-6px;width:60px;height:76px;overflow:visible}
 #card{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.1,.2,1)}
 #card.back{transform:rotateY(180deg)}
@@ -112,6 +120,9 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
       <div class="side face" id="face"></div>
       <div class="side rear"><div class="layer" id="rear"></div><div class="layer" id="paint"><canvas id="cv"></canvas><div class="layer" id="full"></div></div></div>
     </div>
+<svg id="tie" hidden viewBox="0 0 100 140" preserveAspectRatio="none"><defs><pattern id="rpat" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><rect width="3" height="3" fill="#c9a46a"/><rect width="1" height="3" fill="#8a6a3c"/></pattern></defs>
+<g class="rp" style="--L:120"><path class="rp" style="--L:120" d="M-1 17.5C20 15.8 40 16.6 50 16.8S80 15.9 101 17.5" stroke="#7a5a30" stroke-width="2.6"/><path class="rp" style="--L:120" d="M-1 17.2C20 15.5 40 16.3 50 16.5S80 15.6 101 17.2" stroke="url(#rpat)" stroke-width="1.8"/></g>
+<g class="kn"><ellipse cx="50" cy="16.7" rx="3" ry="2.2" fill="#b38a52" stroke="#6e512b" stroke-width=".5"/><path d="M49 18.5c-2 3-3 6-5 9M51 18.5c1.5 3 3 5.5 5.5 8" stroke="#a98049" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M50 0V15" stroke="#b38a52" stroke-width="1.5"/></g></svg>
     <div id="rig"><div id="ln"></div><svg id="hk" viewBox="0 0 44 56"><defs><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#6d7278"/><stop offset=".5" stop-color="#e6e9ec"/><stop offset="1" stop-color="#80868c"/></linearGradient></defs>
       <path d="M22 0V6" stroke="#ccc" stroke-width="1.6"/><ellipse cx="22" cy="9" rx="3.2" ry="4" fill="none" stroke="url(#mt)" stroke-width="2"/>
       <path d="M22 13V38C22 48 14 52 9 48C5 45 5 38 8 33" fill="none" stroke="url(#mt)" stroke-width="3.2" stroke-linecap="round"/>
@@ -125,20 +136,21 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   <section class="pg" data-pg="home">
     <div class="msec"><h1>Magia</h1><p>Elige un efecto. Durante el efecto, toca la esquina superior derecha para volver aquí.</p></div>
     <div class="tiles">
-      <button class="tile" data-go="e1"><span class="tart" id="t1"></span><span class="tx"><b>Efecto 1</b>Hilo y anzuelo</span></button>
+      <button class="tile" data-go="e1"><span class="tart" id="t1"></span><span class="tx"><b>Efecto 1</b>Hilo y anzuelo o cuerda</span></button>
       <button class="tile" data-go="e2"><span class="tart" id="t2"></span><span class="tx"><b>Efecto 2</b>Carta doblada</span></button>
       <button class="tile" data-go="e3"><span class="tart" id="t3"></span><span class="tx"><b>Efecto 3</b>Cambio de carta</span></button>
     </div>
   </section>
   <section class="pg" data-pg="e1" hidden>
-    <div class="msec"><button class="back" data-go="home">‹ Efectos</button><h1>Hilo y anzuelo</h1>
+    <div class="msec"><button class="back" data-go="home">‹ Efectos</button><h1>Hilo y anzuelo / cuerda</h1>
     <h2>Carta a revelar</h2></div>
     <div id="mgrid"></div>
-    <div class="msec"><h2>Final</h2><div class="finrow"><button id="fin1">Cortar el hilo y cae de dorso</button><button id="fin2">Se voltea boca arriba y cae</button></div>
+    <div class="msec"><h2>Versión</h2><div class="finrow"><button id="v1">Hilo con anzuelo</button><button id="v2">Cuerda que amarra la carta</button></div>
+    <h2>Final</h2><div class="finrow"><button id="fin1">Cortar el hilo y cae de dorso</button><button id="fin2">Se voltea boca arriba y cae</button></div>
     <button class="go" id="e1go">Empezar</button>
     <details class="tut"><summary>Cómo se hace</summary><ol>
       <li>Toca <b>Empezar</b>. La pantalla queda negra.</li>
-      <li>Un toque en la pantalla: baja el hilo con el anzuelo, sube la carta roja y la deja colgando.</li>
+      <li>Un toque en la pantalla: baja el hilo con el anzuelo (o la cuerda), engancha o amarra la carta roja, la sube y la deja colgando.</li>
       <li>Toca la carta: se voltea y muestra la carta elegida.</li>
       <li>Toca otra vez: vuelve al dorso rojo.</li>
       <li>Pasa el dedo por la carta como si tuviera tinta: se pinta de azul. Si ya pintaste la mitad, un toque la completa.</li>
@@ -174,7 +186,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 <div id="hint">Toca la pantalla para que baje el hilo · Mantén presionado el fondo para ajustes</div>
 
 <div id="sheet" role="dialog" aria-label="Ajustes">
-  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 28</span></h2>
+  <h2>Ajustes <span style="font-size:13px;color:#9a9a9f;font-weight:400">versión 29</span></h2>
   <div class="lab">Modo</div>
   <div class="row" id="modes"></div>
   <div class="lab">Carta a revelar (Efecto 1: hilo y anzuelo)</div>
@@ -359,9 +371,13 @@ function bringBack(){
 const rig=$('rig'),ln=$('ln');
 const rigTo=(y,anim)=>{rig.style.transition=anim||'none';rig.style.transform=`translateY(${y})`};
 const lnTo=(y,anim)=>{ln.style.transition=anim||'none';ln.style.transform=`translateY(${y})`};
-function resetRig(){rigTo('-170vh');lnTo('0px')}
+function resetRig(){rigTo('-170vh');lnTo('0px');{const t=document.getElementById('tie');t.classList.remove('on');t.setAttribute('hidden','')}}
 const later=(ms,want,fn)=>setTimeout(()=>{if(stage===want)fn()},ms);
+const tieEl=$('tie');
+function tieReset(){tieEl.classList.remove('on');tieEl.setAttribute('hidden','')}
 function fishIn(){
+  rig.classList.toggle('rope',st.e1v==='cuerda');tieReset();
+  if(st.e1v==='cuerda')return ropeIn();
   // 1) line with hook drops from the top to the bottom of the screen, alone
   setSide('back');resetPaint();lnTo('0px');
   const ch=mover.offsetHeight,top=(innerHeight-ch)/2;
@@ -376,6 +392,27 @@ function fishIn(){
       // 2) the line pulls the red card up and leaves it hanging in the middle
       place(0,0,0,'transform 2.4s cubic-bezier(.35,0,.25,1.08)');
       later(2450,'fishing',()=>{stage='down'});
+    });
+  });
+}
+function ropeIn(){
+  setSide('back');resetPaint();lnTo('0px');
+  const ch=mover.offsetHeight,top=(innerHeight-ch)/2;
+  const y0=innerHeight-top+24;
+  place(0,y0,0);rigTo('-'+(innerHeight+ch)+'px');
+  mover.classList.remove('out');isOut=false;stage='fishing';
+  const low=-(ch*0.12+70);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>rigTo(low+'px','transform 2.4s cubic-bezier(.25,.6,.3,1)')));
+  later(2900,'fishing',()=>{
+    // the card peeks up from the bottom edge to meet the rope
+    const peek=-(ch*0.38);
+    place(0,y0+peek,0,'transform .9s ease-out');rigTo((low-peek-ch*0.12-70<0?0:0)+'px','transform .9s ease-out');
+    later(1000,'fishing',()=>{
+      tieEl.removeAttribute('hidden');requestAnimationFrame(()=>requestAnimationFrame(()=>tieEl.classList.add('on')));
+      later(1300,'fishing',()=>{
+        place(0,0,0,'transform 2.4s cubic-bezier(.35,0,.25,1.08)');
+        later(2450,'fishing',()=>{stage='down'});
+      });
     });
   });
 }
@@ -467,6 +504,7 @@ function buildMenu(){
     const im=document.createElement('img');im.src=PHOTO_FACES[rk+su];im.alt=rk+su;b.appendChild(im);
     b.onclick=()=>{st[key]=rk+su;save();buildMenu()};return b}));
   e3row('e3a','e3from');e3row('e3b','e3to');
+  $('v1').classList.toggle('on',st.e1v!=='cuerda');$('v2').classList.toggle('on',st.e1v==='cuerda');
   $('fin1').classList.toggle('on',st.final!=='invertida');$('fin2').classList.toggle('on',st.final==='invertida');
   $('e2btn').classList.toggle('on',st.foldColor!=='roja');$('e2red').classList.toggle('on',st.foldColor==='roja');
   
@@ -549,6 +587,8 @@ function e3Tap(){
   else if(e3stage===1){e3img.src=PHOTO_FACES[st.e3to];e3stage=2}
   else{e3el.classList.remove('show');setTimeout(()=>{if(e3stage===0)e3el.hidden=true},650);e3stage=0}
 }
+$('v1').onclick=()=>{st.e1v='anzuelo';save();buildMenu()};
+$('v2').onclick=()=>{st.e1v='cuerda';save();buildMenu()};
 $('fin1').onclick=()=>{st.final='normal';save();buildMenu()};
 $('fin2').onclick=()=>{st.final='invertida';save();buildMenu()};
 $('e3go').onclick=()=>{st.effect=3;save();closeMenu();e3Start()};
